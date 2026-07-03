@@ -34,7 +34,7 @@
 - [x] RS-07: Access 15min, refresh rotación
 - [x] RS-08: Rate limit 5/min login, 10/min transfer
 - [x] RS-09: Auditoría IP+UA, solo ADMIN
-- [ ] RS-10: Sin innerHTML, storage justificado
+- [x] RS-10: Sin innerHTML, storage justificado (README.md documenta riesgos de localStorage)
 
 ## Orden
 1. Backend completo (auth, MFA, wallet, transfers, historial, admin, auditoría)

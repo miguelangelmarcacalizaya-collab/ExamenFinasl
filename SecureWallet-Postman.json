@@ -1,0 +1,239 @@
+{
+  "info": {
+    "name": "SecureWallet API",
+    "description": "Colección completa de endpoints de SecureWallet con ejemplos válidos e inválidos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "GET Captcha Challenge",
+          "request": { "method": "GET", "url": "{{base_url}}/captcha/challenge" },
+          "response": [{ "name": "Success", "body": "{\"challengeId\":\"uuid\",\"question\":\"What is 23 + 19?\"}" }]
+        },
+        {
+          "name": "POST Register (valid)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\"fullName\":\"Test User\",\"ci\":\"8888888\",\"email\":\"test@test.com\",\"phone\":\"71234567\",\"password\":\"TestPass1!\",\"captchaId\":\"CHALLENGE_ID\",\"captchaAnswer\":\"ANSWER\"}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "POST Register (weak password - should fail)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\"fullName\":\"Test\",\"ci\":\"9999999\",\"email\":\"test2@test.com\",\"phone\":\"71234568\",\"password\":\"weak\",\"captchaId\":\"x\",\"captchaAnswer\":\"x\"}", "options": { "raw": { "language": "json" } } }
+          },
+          "response": [{ "name": "Validation Error", "code": 400 }]
+        },
+        {
+          "name": "POST Login (valid)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@securewallet.com\",\"password\":\"Admin1234!\"}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "POST Login (wrong password - should fail)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@securewallet.com\",\"password\":\"wrongpass1!\"}", "options": { "raw": { "language": "json" } } }
+          },
+          "response": [{ "name": "Unauthorized", "code": 401 }]
+        },
+        {
+          "name": "POST Login (rate limit test - 5 rapid requests)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\"email\":\"test@test.com\",\"password\":\"wrong\"}", "options": { "raw": { "language": "json" } } }
+          },
+          "response": [{ "name": "Too Many Requests", "code": 429 }]
+        },
+        {
+          "name": "POST Refresh Token",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/refresh",
+            "body": { "mode": "raw", "raw": "{\"refreshToken\":\"REFRESH_TOKEN\"}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "POST Logout",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/logout",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MFA",
+      "item": [
+        {
+          "name": "POST Enable MFA",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/mfa/enable",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "POST Disable MFA",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/mfa/disable",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "POST MFA Verify",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/mfa/verify",
+            "body": { "mode": "raw", "raw": "{\"mfaTicket\":\"TICKET\",\"totpCode\":\"123456\"}", "options": { "raw": { "language": "json" } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallet",
+      "item": [
+        {
+          "name": "GET My Profile",
+          "request": { "method": "GET", "url": "{{base_url}}/me", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] }
+        },
+        {
+          "name": "GET Wallet",
+          "request": { "method": "GET", "url": "{{base_url}}/wallet", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] }
+        },
+        {
+          "name": "POST Topup",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/wallet/topup",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "body": { "mode": "raw", "raw": "{\"amount\":100}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "POST Topup (negative amount - should fail)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/wallet/topup",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "body": { "mode": "raw", "raw": "{\"amount\":-50}", "options": { "raw": { "language": "json" } } }
+          },
+          "response": [{ "name": "Validation Error", "code": 400 }]
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "POST Create Transfer (valid)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/transfers",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"destinatario\":\"maria@example.com\",\"monto\":100,\"descripcion\":\"Test transfer\"}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "POST Create Transfer (no Idempotency-Key - should fail)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/transfers",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "body": { "mode": "raw", "raw": "{\"destinatario\":\"maria@example.com\",\"monto\":100}", "options": { "raw": { "language": "json" } } }
+          },
+          "response": [{ "name": "Bad Request", "code": 400 }]
+        },
+        {
+          "name": "POST Create Transfer (self-transfer - should fail)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/transfers",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"destinatario\":\"juan@example.com\",\"monto\":50}", "options": { "raw": { "language": "json" } } }
+          },
+          "response": [{ "name": "Bad Request", "code": 400 }]
+        },
+        {
+          "name": "POST Confirm Transfer",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/transfers/TRANSFER_UUID/confirm",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "body": { "mode": "raw", "raw": "{\"totpCode\":\"123456\"}", "options": { "raw": { "language": "json" } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "GET My Transactions",
+          "request": { "method": "GET", "url": "{{base_url}}/transactions?page=1&limit=20", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] }
+        },
+        {
+          "name": "GET Transactions (filtered by type)",
+          "request": { "method": "GET", "url": "{{base_url}}/transactions?type=RECARGA", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "GET Users (admin only)",
+          "request": { "method": "GET", "url": "{{base_url}}/admin/users", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }] }
+        },
+        {
+          "name": "GET Users (as regular user - should fail 403)",
+          "request": { "method": "GET", "url": "{{base_url}}/admin/users", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] },
+          "response": [{ "name": "Forbidden", "code": 403 }]
+        },
+        {
+          "name": "PATCH Block User",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/admin/users/USER_UUID/block",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "body": { "mode": "raw", "raw": "{\"block\":true}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "GET Audit Logs (admin only)",
+          "request": { "method": "GET", "url": "{{base_url}}/admin/audit-logs", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }] }
+        }
+      ]
+    },
+    {
+      "name": "Security Tests",
+      "item": [
+        {
+          "name": "Access other user's wallet (IDOR test - UUID manipulation)",
+          "request": { "method": "GET", "url": "{{base_url}}/wallet", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] },
+          "response": [{ "name": "Only own wallet data returned", "code": 200 }]
+        },
+        {
+          "name": "Access admin endpoint without token",
+          "request": { "method": "GET", "url": "{{base_url}}/admin/users" },
+          "response": [{ "name": "Unauthorized", "code": 401 }]
+        },
+        {
+          "name": "Mass assignment attempt (extra fields)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\"fullName\":\"Hack\",\"ci\":\"1111111\",\"email\":\"hack@test.com\",\"phone\":\"70000001\",\"password\":\"HackPass1!\",\"captchaId\":\"x\",\"captchaAnswer\":\"x\",\"role\":\"ADMIN\"}", "options": { "raw": { "language": "json" } } }
+          },
+          "response": [{ "name": "Forbidden non-whitelisted property", "code": 400 }]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000/api/v1" },
+    { "key": "access_token", "value": "TOKEN_FROM_LOGIN" },
+    { "key": "admin_token", "value": "ADMIN_TOKEN_FROM_LOGIN" }
+  ]
+}
