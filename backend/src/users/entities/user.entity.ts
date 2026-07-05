@@ -32,7 +32,7 @@ export class User {
   @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
   role: UserRole;
 
-  @Column({ name: 'mfa_secret', length: 255, nullable: true })
+  @Column({ type: 'varchar', name: 'mfa_secret', length: 255, nullable: true })
   mfaSecret: string | null;
 
   @Column({ name: 'mfa_enabled', default: false })
