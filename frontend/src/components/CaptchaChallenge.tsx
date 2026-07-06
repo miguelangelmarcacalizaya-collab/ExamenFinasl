@@ -1,9 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import client from '../api/client';
 
 export function CaptchaChallenge({ onChallenge }: { onChallenge: (id: string) => void }) {
   const [challenge, setChallenge] = useState<{ challengeId: string; question: string } | null>(null);
   const [error, setError] = useState('');
+  const onChallengeRef = useRef(onChallenge);
+  onChallengeRef.current = onChallenge;
 
   const loadChallenge = useCallback(() => {
     setError('');
@@ -11,10 +13,10 @@ export function CaptchaChallenge({ onChallenge }: { onChallenge: (id: string) =>
     client.get('/captcha/challenge')
       .then(r => {
         setChallenge(r.data);
-        onChallenge(r.data.challengeId);
+        onChallengeRef.current(r.data.challengeId);
       })
       .catch(() => setError('Could not load captcha. Is the backend running?'));
-  }, [onChallenge]);
+  }, []);
 
   useEffect(() => { loadChallenge(); }, [loadChallenge]);
 
