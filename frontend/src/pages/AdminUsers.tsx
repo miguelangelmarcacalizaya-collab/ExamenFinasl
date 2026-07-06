@@ -18,34 +18,40 @@ export function AdminUsers() {
   };
 
   return (
-    <div>
-      <h2>Admin: Users</h2>
-      <Link to="/admin/audit" style={{ marginBottom: 12, display: 'inline-block' }}>View Audit Logs</Link>
+    <div className="page-container">
+      <h2>User Management</h2>
+      <div style={{ marginBottom: 16 }}>
+        <Link to="/admin/audit" className="btn-secondary btn-sm" style={{ textDecoration: 'none' }}>Audit Logs →</Link>
+      </div>
       {data && (
-        <>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead><tr style={{ background: '#1a1a2e', color: '#fff' }}>
-              <th style={{ padding: 8, border: '1px solid #ccc' }}>Name</th>
-              <th style={{ padding: 8, border: '1px solid #ccc' }}>Email</th>
-              <th style={{ padding: 8, border: '1px solid #ccc' }}>CI</th>
-              <th style={{ padding: 8, border: '1px solid #ccc' }}>Phone</th>
-              <th style={{ padding: 8, border: '1px solid #ccc' }}>Role</th>
-              <th style={{ padding: 8, border: '1px solid #ccc' }}>MFA</th>
-              <th style={{ padding: 8, border: '1px solid #ccc' }}>Blocked</th>
-              <th style={{ padding: 8, border: '1px solid #ccc' }}>Actions</th>
-            </tr></thead>
+        <div className="card" style={{ padding: 0, overflow: 'auto' }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>CI</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>MFA</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
             <tbody>
               {data.users.map((u: any) => (
                 <tr key={u.uuid}>
-                  <td style={{ padding: 8, border: '1px solid #ccc' }}>{u.fullName}</td>
-                  <td style={{ padding: 8, border: '1px solid #ccc' }}>{u.email}</td>
-                  <td style={{ padding: 8, border: '1px solid #ccc' }}>{u.ci}</td>
-                  <td style={{ padding: 8, border: '1px solid #ccc' }}>{u.phone}</td>
-                  <td style={{ padding: 8, border: '1px solid #ccc' }}>{u.role}</td>
-                  <td style={{ padding: 8, border: '1px solid #ccc' }}>{u.mfaEnabled ? 'Yes' : 'No'}</td>
-                  <td style={{ padding: 8, border: '1px solid #ccc' }}>{u.isBlocked ? 'Yes' : 'No'}</td>
-                  <td style={{ padding: 8, border: '1px solid #ccc' }}>
-                    <button onClick={() => toggleBlock(u.uuid, u.isBlocked)} style={{ padding: '4px 8px', background: u.isBlocked ? '#4caf50' : '#e94560', color: '#fff', border: 'none', cursor: 'pointer' }}>
+                  <td style={{ fontWeight: 500 }}>{u.fullName}</td>
+                  <td style={{ color: 'var(--text-secondary)' }}>{u.email}</td>
+                  <td style={{ color: 'var(--text-secondary)' }}>{u.ci}</td>
+                  <td style={{ color: 'var(--text-secondary)' }}>{u.phone}</td>
+                  <td><span className={`badge ${u.role === 'ADMIN' ? 'badge-warning' : 'badge-info'}`}>{u.role}</span></td>
+                  <td><span className={`badge ${u.mfaEnabled ? 'badge-success' : 'badge-danger'}`}>{u.mfaEnabled ? 'On' : 'Off'}</span></td>
+                  <td><span className={`badge ${u.isBlocked ? 'badge-danger' : 'badge-success'}`}>{u.isBlocked ? 'Blocked' : 'Active'}</span></td>
+                  <td>
+                    <button onClick={() => toggleBlock(u.uuid, u.isBlocked)}
+                      className={`btn-sm ${u.isBlocked ? 'btn-success' : 'btn-danger'}`}
+                      style={{ background: u.isBlocked ? 'var(--success)' : 'var(--danger)', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: 'var(--radius-full)' }}>
                       {u.isBlocked ? 'Unblock' : 'Block'}
                     </button>
                   </td>
@@ -53,12 +59,12 @@ export function AdminUsers() {
               ))}
             </tbody>
           </table>
-          <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-            <button disabled={page <= 1} onClick={() => setPage(p => p - 1)} style={{ padding: '4px 12px' }}>Prev</button>
-            <span>Page {data.page}</span>
-            <button disabled={data.users.length < 20} onClick={() => setPage(p => p + 1)} style={{ padding: '4px 12px' }}>Next</button>
+          <div className="flex flex-center gap-12" style={{ padding: '12px 16px', borderTop: '1px solid var(--border)', background: 'var(--bg-secondary)' }}>
+            <button disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="btn-secondary btn-sm">Prev</button>
+            <span className="text-secondary" style={{ fontSize: 13 }}>Page {data.page}</span>
+            <button disabled={data.users.length < 20} onClick={() => setPage(p => p + 1)} className="btn-secondary btn-sm">Next</button>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

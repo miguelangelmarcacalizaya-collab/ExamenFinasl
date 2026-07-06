@@ -22,14 +22,26 @@ export function Wallet() {
   };
 
   return (
-    <div>
+    <div className="page-container">
       <h2>Wallet</h2>
-      {wallet && <p><strong>Balance:</strong> {wallet.balance} Bs</p>}
-      {msg && <p style={{ color: msg.includes('successful') ? 'green' : 'red' }}>{msg}</p>}
-      <form onSubmit={topUp}>
-        <input value={amount} onChange={e => setAmount(e.target.value)} type="number" step="0.01" min="1" placeholder="Amount to add" required style={{ padding: 8, margin: '4px 0' }} />
-        <button type="submit" style={{ padding: '8px 16px', marginLeft: 8, background: '#0f3460', color: '#fff', border: 'none', cursor: 'pointer' }}>Top Up</button>
-      </form>
+      <div className="card">
+        <div className="card-header">
+          <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>Available Balance</span>
+        </div>
+        <p className="balance-display">{wallet ? `${wallet.balance}` : '—'} <span className="currency">Bs</span></p>
+      </div>
+      {msg && <p className={msg.includes('successful') || msg.includes('New balance') ? 'msg-success' : 'msg-error'}>{msg}</p>}
+      <div className="card">
+        <div className="card-header">
+          <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>Top Up</span>
+        </div>
+        <form onSubmit={topUp} style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
+          <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+            <input value={amount} onChange={e => setAmount(e.target.value)} type="number" step="0.01" min="1" placeholder="Amount in Bs" required />
+          </div>
+          <button type="submit" className="btn-primary">Add Funds</button>
+        </form>
+      </div>
     </div>
   );
 }

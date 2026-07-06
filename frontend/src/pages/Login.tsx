@@ -32,25 +32,40 @@ export function Login() {
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: '60px auto' }}>
-      <h1>SecureWallet Login</h1>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <form onSubmit={handleSubmit}>
-        {!mfaTicket ? (
-          <>
-            <div><input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required style={{ width: '100%', padding: 8, margin: '4px 0' }} /></div>
-            <div><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" required style={{ width: '100%', padding: 8, margin: '4px 0' }} /></div>
-            <button type="submit" style={{ width: '100%', padding: 10, background: '#1a1a2e', color: '#fff', margin: '8px 0' }}>Login</button>
-          </>
-        ) : (
-          <>
-            <p>Enter your 6-digit TOTP code from Google Authenticator</p>
-            <div><input value={totpCode} onChange={e => setTotpCode(e.target.value)} placeholder="000000" maxLength={6} required style={{ width: '100%', padding: 8, margin: '4px 0' }} /></div>
-            <button type="submit" style={{ width: '100%', padding: 10, background: '#1a1a2e', color: '#fff', margin: '8px 0' }}>Verify TOTP</button>
-          </>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1><span className="logo-text">SecureWallet</span></h1>
+        <p className="subtitle">{mfaTicket ? 'Enter your TOTP code' : 'Sign in to your account'}</p>
+        {error && <p className="msg-error">{error}</p>}
+        <form onSubmit={handleSubmit}>
+          {!mfaTicket ? (
+            <>
+              <div className="form-group">
+                <label>Email</label>
+                <input value={email} onChange={e => setEmail(e.target.value)} placeholder="your@email.com" required />
+              </div>
+              <div className="form-group">
+                <label>Password</label>
+                <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
+              </div>
+              <button type="submit" className="btn-primary w-full" style={{ marginTop: 8 }}>Sign In</button>
+            </>
+          ) : (
+            <>
+              <div className="form-group">
+                <label>Authentication Code</label>
+                <input value={totpCode} onChange={e => setTotpCode(e.target.value)} placeholder="000000" maxLength={6} required />
+              </div>
+              <button type="submit" className="btn-primary w-full" style={{ marginTop: 8 }}>Verify</button>
+            </>
+          )}
+        </form>
+        {!mfaTicket && (
+          <p className="text-center text-secondary" style={{ marginTop: 20, fontSize: 14 }}>
+            Don't have an account? <Link to="/register">Create one</Link>
+          </p>
         )}
-      </form>
-      <p><Link to="/register">Create account</Link></p>
+      </div>
     </div>
   );
 }

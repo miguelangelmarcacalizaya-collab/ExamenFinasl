@@ -11,39 +11,44 @@ export function AdminAuditLogs() {
   }, [page]);
 
   return (
-    <div>
-      <h2>Admin: Audit Logs</h2>
-      <Link to="/admin/users" style={{ marginBottom: 12, display: 'inline-block' }}>Back to Users</Link>
+    <div className="page-container">
+      <h2>Audit Logs</h2>
+      <div style={{ marginBottom: 16 }}>
+        <Link to="/admin/users" className="btn-secondary btn-sm" style={{ textDecoration: 'none' }}>← Users</Link>
+      </div>
       {data && (
-        <>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-            <thead><tr style={{ background: '#1a1a2e', color: '#fff' }}>
-              <th style={{ padding: 6, border: '1px solid #ccc' }}>Date</th>
-              <th style={{ padding: 6, border: '1px solid #ccc' }}>Action</th>
-              <th style={{ padding: 6, border: '1px solid #ccc' }}>User</th>
-              <th style={{ padding: 6, border: '1px solid #ccc' }}>Details</th>
-              <th style={{ padding: 6, border: '1px solid #ccc' }}>IP</th>
-              <th style={{ padding: 6, border: '1px solid #ccc' }}>User-Agent</th>
-            </tr></thead>
+        <div className="card" style={{ padding: 0, overflow: 'auto' }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>User</th>
+                <th>Details</th>
+                <th>IP</th>
+              </tr>
+            </thead>
             <tbody>
+              {data.logs.length === 0 && (
+                <tr><td colSpan={5} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 32 }}>No logs yet</td></tr>
+              )}
               {data.logs.map((log: any) => (
                 <tr key={log.id}>
-                  <td style={{ padding: 6, border: '1px solid #ccc' }}>{new Date(log.createdAt).toLocaleString()}</td>
-                  <td style={{ padding: 6, border: '1px solid #ccc' }}>{log.action}</td>
-                  <td style={{ padding: 6, border: '1px solid #ccc' }}>{log.userEmail || '-'}</td>
-                  <td style={{ padding: 6, border: '1px solid #ccc' }}>{log.details}</td>
-                  <td style={{ padding: 6, border: '1px solid #ccc' }}>{log.ip || '-'}</td>
-                  <td style={{ padding: 6, border: '1px solid #ccc', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>{log.userAgent || '-'}</td>
+                  <td style={{ whiteSpace: 'nowrap', color: 'var(--text-secondary)', fontSize: 13 }}>{new Date(log.createdAt).toLocaleString()}</td>
+                  <td><span className="badge badge-info">{log.action}</span></td>
+                  <td style={{ color: 'var(--text-secondary)' }}>{log.userEmail || '—'}</td>
+                  <td style={{ color: 'var(--text-secondary)', maxWidth: 250, overflow: 'hidden', textOverflow: 'ellipsis' }}>{log.details}</td>
+                  <td style={{ color: 'var(--text-muted)', fontSize: 13 }}>{log.ip || '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-            <button disabled={page <= 1} onClick={() => setPage(p => p - 1)} style={{ padding: '4px 12px' }}>Prev</button>
-            <span>Page {data.page}</span>
-            <button disabled={data.logs.length < 50} onClick={() => setPage(p => p + 1)} style={{ padding: '4px 12px' }}>Next</button>
+          <div className="flex flex-center gap-12" style={{ padding: '12px 16px', borderTop: '1px solid var(--border)', background: 'var(--bg-secondary)' }}>
+            <button disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="btn-secondary btn-sm">Prev</button>
+            <span className="text-secondary" style={{ fontSize: 13 }}>Page {data.page}</span>
+            <button disabled={data.logs.length < 50} onClick={() => setPage(p => p + 1)} className="btn-secondary btn-sm">Next</button>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

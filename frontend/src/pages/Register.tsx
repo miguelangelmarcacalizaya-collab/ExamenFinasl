@@ -8,7 +8,6 @@ export function Register() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ fullName: '', ci: '', email: '', phone: '', password: '' });
   const [captchaId, setCaptchaId] = useState('');
-  const [captchaAnswer, setCaptchaAnswer] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [captchaKey, setCaptchaKey] = useState(0);
@@ -16,7 +15,6 @@ export function Register() {
 
   const handleChallenge = (id: string) => {
     setCaptchaId(id);
-    setCaptchaAnswer('');
     if (answerRef.current) answerRef.current.value = '';
   };
 
@@ -24,38 +22,53 @@ export function Register() {
     e.preventDefault();
     setError('');
     setSuccess('');
-    const answer = answerRef.current?.value?.trim() || captchaAnswer;
+    const answer = answerRef.current?.value?.trim() || '';
     if (!captchaId || !answer) { setError('Complete the captcha'); return; }
     try {
       await register({ ...form, captchaId, captchaAnswer: answer });
-      setSuccess('Account created! Redirecting to login...');
+      setSuccess('Account created! Redirecting...');
       setTimeout(() => navigate('/login'), 2000);
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Registration failed');
       setCaptchaKey(k => k + 1);
       setCaptchaId('');
-      setCaptchaAnswer('');
     }
   };
 
+  const fields = [
+    { key: 'fullName', label: 'Full Name', type: 'text' },
+    { key: 'ci', label: 'CI', type: 'text' },
+    { key: 'email', label: 'Email', type: 'email' },
+    { key: 'phone', label: 'Phone', type: 'text' },
+    { key: 'password', label: 'Password', type: 'password' },
+  ];
+
   return (
-    <div style={{ maxWidth: 400, margin: '60px auto' }}>
-      <h1>Register</h1>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      {success && <p style={{ color: 'green' }}>{success}</p>}
-      <form onSubmit={handleSubmit}>
-        {['fullName', 'ci', 'email', 'phone', 'password'].map(f => (
-          <div key={f}>
-            <input value={(form as any)[f]} onChange={e => setForm({ ...form, [f]: e.target.value })}
-              placeholder={f === 'fullName' ? 'Full Name' : f.charAt(0).toUpperCase() + f.slice(1)}
-              type={f === 'password' ? 'password' : 'text'} required style={{ width: '100%', padding: 8, margin: '4px 0' }} />
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1><span className="logo-text">Create Account</span></h1>
+        <p className="subtitle">Register for SecureWallet</p>
+        {error && <p className="msg-error">{error}</p>}
+        {success && <p className="msg-success">{success}</p>}
+        <form onSubmit={handleSubmit}>
+          {fields.map(f => (
+            <div className="form-group" key={f.key}>
+              <label>{f.label}</label>
+              <input type={f.type} value={(form as any)[f.key]}
+                onChange={e => setForm({ ...form, [f.key]: e.target.value })}
+                placeholder={f.label} required />
+            </div>
+          ))}
+          <CaptchaChallenge key={captchaKey} onChallenge={handleChallenge} />
+          <div className="form-group">
+            <input ref={answerRef} placeholder="Captcha answer" required />
           </div>
-        ))}
-        <CaptchaChallenge key={captchaKey} onChallenge={handleChallenge} />
-        <input ref={answerRef} placeholder="Captcha answer" required style={{ width: '100%', padding: 8, margin: '4px 0', boxSizing: 'border-box' }} />
-        <button type="submit" style={{ width: '100%', padding: 10, background: '#1a1a2e', color: '#fff', margin: '8px 0' }}>Register</button>
-      </form>
-      <p><Link to="/login">Already have an account?</Link></p>
+          <button type="submit" className="btn-primary w-full" style={{ marginTop: 4 }}>Register</button>
+        </form>
+        <p className="text-center text-secondary" style={{ marginTop: 20, fontSize: 14 }}>
+          Already have an account? <Link to="/login">Sign in</Link>
+        </p>
+      </div>
     </div>
   );
 }
