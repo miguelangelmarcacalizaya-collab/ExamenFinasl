@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { CaptchaChallenge } from '../components/CaptchaChallenge';
@@ -12,19 +12,22 @@ export function Register() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [captchaKey, setCaptchaKey] = useState(0);
+  const answerRef = useRef<HTMLInputElement>(null);
 
-  const handleCaptcha = (id: string, answer: string) => {
+  const handleChallenge = (id: string) => {
     setCaptchaId(id);
-    setCaptchaAnswer(answer);
+    setCaptchaAnswer('');
+    if (answerRef.current) answerRef.current.value = '';
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setSuccess('');
-    if (!captchaId) { setError('Complete the captcha'); return; }
+    const answer = answerRef.current?.value?.trim() || captchaAnswer;
+    if (!captchaId || !answer) { setError('Complete the captcha'); return; }
     try {
-      await register({ ...form, captchaId, captchaAnswer });
+      await register({ ...form, captchaId, captchaAnswer: answer });
       setSuccess('Account created! Redirecting to login...');
       setTimeout(() => navigate('/login'), 2000);
     } catch (err: any) {
@@ -48,7 +51,8 @@ export function Register() {
               type={f === 'password' ? 'password' : 'text'} required style={{ width: '100%', padding: 8, margin: '4px 0' }} />
           </div>
         ))}
-        <CaptchaChallenge key={captchaKey} onVerify={handleCaptcha} />
+        <CaptchaChallenge key={captchaKey} onChallenge={handleChallenge} />
+        <input ref={answerRef} placeholder="Captcha answer" required style={{ width: '100%', padding: 8, margin: '4px 0', boxSizing: 'border-box' }} />
         <button type="submit" style={{ width: '100%', padding: 10, background: '#1a1a2e', color: '#fff', margin: '8px 0' }}>Register</button>
       </form>
       <p><Link to="/login">Already have an account?</Link></p>
