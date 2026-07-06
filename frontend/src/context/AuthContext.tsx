@@ -58,9 +58,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUserState(null);
   };
 
-  const refreshUser = () => {
-    const u = getUser();
-    if (u) setUserState(u);
+  const refreshUser = async () => {
+    try {
+      const res = await client.get('/me');
+      setUserState(res.data);
+      setUser(res.data);
+    } catch { /* ignore */ }
   };
 
   return (

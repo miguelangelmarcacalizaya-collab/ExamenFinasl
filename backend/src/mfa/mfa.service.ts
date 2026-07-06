@@ -24,9 +24,25 @@ export class MfaService {
 
     user.mfaSecret = secret;
     await this.userRepo.save(user);
+    await this.auditService.log('MFA_SETUP_STARTED', `MFA setup started: ${user.email}`, user.uuid, user.email, ip, userAgent);
+
+    return { secret, qrCode, message: 'Scan QR with Google Authenticator, then verify with /auth/mfa/verify-setup' };
+  }
+
+  async verifySetup(userId: number, totpCode: string, ip?: string, userAgent?: string) {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new BadRequestException('User not found');
+    if (user.mfaEnabled) throw new BadRequestException('MFA already enabled');
+    if (!user.mfaSecret) throw new BadRequestException('No MFA secret found. Call /auth/mfa/enable first');
+
+    const isValid = authenticator.verify({ token: totpCode, secret: user.mfaSecret });
+    if (!isValid) throw new BadRequestException('Invalid TOTP code. Make sure your authenticator app is synced');
+
+    user.mfaEnabled = true;
+    await this.userRepo.save(user);
     await this.auditService.log('MFA_ENABLED', `MFA enabled: ${user.email}`, user.uuid, user.email, ip, userAgent);
 
-    return { secret, qrCode, message: 'Scan QR with Google Authenticator' };
+    return { message: 'MFA enabled successfully' };
   }
 
   async disableMfa(userId: number, ip?: string, userAgent?: string) {
