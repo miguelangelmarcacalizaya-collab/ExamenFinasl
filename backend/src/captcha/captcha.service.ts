@@ -27,12 +27,12 @@ export class CaptchaService {
     return { challengeId: id, question: `What is ${a} ${op} ${b}?` };
   }
 
-  async verifyChallenge(challengeId: string, answer: string): Promise<boolean> {
+  async verifyChallenge(challengeId: string, answer: string): Promise<void> {
     const c = await this.repo.findOne({ where: { challengeId } });
     if (!c) throw new BadRequestException('Invalid captcha');
     if (c.isUsed) throw new BadRequestException('Captcha already used');
     if (c.expiresAt < new Date()) throw new BadRequestException('Captcha expired');
+    if (c.answer !== answer.trim()) throw new BadRequestException('Invalid captcha answer');
     await this.repo.update(c.id, { isUsed: true });
-    return c.answer === answer.trim();
   }
 }

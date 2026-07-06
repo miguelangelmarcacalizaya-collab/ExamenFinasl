@@ -22,8 +22,7 @@ export class AuthService {
   ) {}
 
   async register(data: { fullName: string; ci: string; email: string; phone: string; password: string; captchaId: string; captchaAnswer: string; ip?: string; userAgent?: string }) {
-    const valid = await this.captchaService.verifyChallenge(data.captchaId, data.captchaAnswer);
-    if (!valid) throw new BadRequestException('Invalid captcha answer');
+    await this.captchaService.verifyChallenge(data.captchaId, data.captchaAnswer);
 
     const user = await this.usersService.createUser(data);
     await this.auditService.log('REGISTER', `User registered: ${data.email}`, user.uuid, user.email, data.ip, data.userAgent);

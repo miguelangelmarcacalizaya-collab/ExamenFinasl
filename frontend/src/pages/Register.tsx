@@ -11,6 +11,7 @@ export function Register() {
   const [captchaAnswer, setCaptchaAnswer] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   const handleCaptcha = (id: string, answer: string) => {
     setCaptchaId(id);
@@ -28,6 +29,9 @@ export function Register() {
       setTimeout(() => navigate('/login'), 2000);
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Registration failed');
+      setCaptchaKey(k => k + 1);
+      setCaptchaId('');
+      setCaptchaAnswer('');
     }
   };
 
@@ -44,7 +48,7 @@ export function Register() {
               type={f === 'password' ? 'password' : 'text'} required style={{ width: '100%', padding: 8, margin: '4px 0' }} />
           </div>
         ))}
-        <CaptchaChallenge onVerify={handleCaptcha} />
+        <CaptchaChallenge key={captchaKey} onVerify={handleCaptcha} />
         <button type="submit" style={{ width: '100%', padding: 10, background: '#1a1a2e', color: '#fff', margin: '8px 0' }}>Register</button>
       </form>
       <p><Link to="/login">Already have an account?</Link></p>
